@@ -1,7 +1,7 @@
 # ElBruto en GitHub Actions (PHI_iymvimo)
 
 Este repo corre el mismo `elbruto_alumnos.py` que usabas en Colab, pero repartido en
-**workers paralelos** de GitHub Actions (20 por defecto, ampliable si tienes plan Team).
+**workers paralelos** de GitHub Actions (25 por defecto, ampliable si tienes plan Team).
 
 La idea clave: **cada worker tiene su propio archivo de estado** (`estado/shard_XX.json.enc`).
 Nunca dos workers escriben el mismo archivo, así que no hay choques ni pérdida de llaves.
@@ -42,9 +42,9 @@ git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
 git push -u origin main
 ```
 
-> **Visibilidad:** si quieres 10–20 workers gratis, el repo tiene que ser **público**
-> (los repos públicos tienen minutos ilimitados de Actions; los privados, 2.000 min/mes
-> en el plan gratis). Por eso el estado va **cifrado**. Más abajo está la opción privada.
+> **Visibilidad:** con repo **público** los minutos de Actions son ilimitados; los jobs
+> concurrentes dependen del plan (Free 20, Team 60). En repo privado se consumen los
+> minutos incluidos del plan. Por eso el estado va **cifrado**.
 
 ---
 
@@ -135,7 +135,7 @@ con `accion=entrenar`.
 
 ## 5. Cambiar el número de workers
 
-El workflow ya está en **20 shards** (`max-parallel: 20`). Si algún día quieres otro número:
+El workflow ya está en **25 shards** (`max-parallel: 25`). Si algún día quieres otro número:
 
 1. En `.github/workflows/elbruto.yml` agrega o quita shards en `matrix.shard` y ajusta
    `max-parallel` al mismo número.
@@ -171,7 +171,7 @@ Borra `estado_plano/` cuando termines (tiene las llaves en texto plano).
 
 ## 7. Opción B: repo privado (sin cifrar)
 
-Más simple, pero **no alcanza para 10–20 workers todos los días** con el plan gratis:
+Más simple, pero **no alcanza para 25 workers todos los días** con el plan gratis:
 GitHub Free da 2.000 minutos/mes en repos privados, y 10 workers durante 30 min ya son
 300 minutos por corrida.
 

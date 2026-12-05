@@ -10,7 +10,7 @@ on:
       shards:
         description: "Cuántos shards (debe coincidir con la matriz del workflow principal)"
         required: true
-        default: "20"
+        default: "25"
 
 permissions:
   contents: write
@@ -44,5 +44,5 @@ jobs:
         env:
           MAESTRO: PHI_iymvimo
           ESTADO_PASS: ${{ secrets.ESTADO_PASS }}
-          SHARDS: ${{ github.event.inputs.shards || '20' }}
+          SHARDS: ${{ github.event.inputs.shards || '25' }}
         run: bash scripts/rebalancear.sh
