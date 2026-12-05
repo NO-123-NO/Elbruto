@@ -1,7 +1,7 @@
 # ElBruto en GitHub Actions (PHI_iymvimo)
 
 Este repo corre el mismo `elbruto_alumnos.py` que usabas en Colab, pero repartido en
-**workers paralelos** de GitHub Actions (10 por defecto, se puede subir a 20).
+**workers paralelos** de GitHub Actions (20 por defecto, ampliable si tienes plan Team).
 
 La idea clave: **cada worker tiene su propio archivo de estado** (`estado/shard_XX.json.enc`).
 Nunca dos workers escriben el mismo archivo, así que no hay choques ni pérdida de llaves.
@@ -133,38 +133,20 @@ con `accion=entrenar`.
 
 ---
 
-## 5. Pasar de 10 a 20 workers
+## 5. Cambiar el número de workers
 
-1. En `.github/workflows/elbruto.yml` agrega los shards que faltan:
+El workflow ya está en **20 shards** (`max-parallel: 20`). Si algún día quieres otro número:
 
-```yaml
-matrix:
-  shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-```
+1. En `.github/workflows/elbruto.yml` agrega o quita shards en `matrix.shard` y ajusta
+   `max-parallel` al mismo número.
+2. Ve a **Actions → Rebalancear estado → Run workflow** y pon `shards = N`.
+   Ese workflow descifra el estado con `ESTADO_PASS`, junta todo, lo reparte en N shards
+   y lo vuelve a cifrar. Usa el mismo candado de concurrencia, así que espera si hay una
+   corrida activa.
+3. Listo. El siguiente `entrenar` (o el cron diario) ya usa los N workers.
 
-y cambia `max-parallel: 10` por `max-parallel: 20`.
-
-2. Para que la carga quede pareja, vuelve a repartir. Si ya tienes `estado/shard_*.json.enc`,
-   descífralos, junta todo, reparte en 20 y vuelve a cifrar. En Colab:
-
-```bash
-cd /content/drive/MyDrive/ElBruto   # o donde tengas el repo
-CLAVE='tu-clave-larga'
-mkdir -p estado_plano && cd estado_plano
-for f in ../estado/shard_*.json.enc; do
-  openssl enc -d -a -aes-256-cbc -pbkdf2 -iter 200000 -in "$f" -out "$(basename "$f" .enc)" -pass pass:"$CLAVE"
-done
-cd ..
-python elbruto_alumnos.py --maestro PHI_iymvimo --archivo alumnos_union.json fusionar --patron 'estado_plano/shard_*.json'
-python elbruto_alumnos.py --maestro PHI_iymvimo --archivo alumnos_union.json repartir --shards 20 --salida estado/shard_ --forzar
-for f in estado/shard_*.json; do
-  openssl enc -a -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$f" -out "$f.enc" -pass pass:"$CLAVE"
-  rm "$f"
-done
-```
-
-> Si no quieres re-repartir, igual funciona: los shards 0–9 siguen con sus alumnos y los
-> nuevos se reparten entre los 20. Solo queda un poco desparejo.
+> Si no rebalanceas, igual funciona, pero los shards nuevos arrancan vacíos y la carga
+> queda despareja: unos workers con 600 alumnos y otros con 0.
 
 ---
 
