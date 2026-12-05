@@ -43,7 +43,7 @@ git push -u origin main
 ```
 
 > **Visibilidad:** con repo **público** los minutos de Actions son ilimitados; los jobs
-> concurrentes dependen del plan (Free 20, Team 60). En repo privado se consumen los
+> concurrentes dependen del plan (Free 20, Pro 40, Team 60). En repo privado se consumen los
 > minutos incluidos del plan. Por eso el estado va **cifrado**.
 
 ---
