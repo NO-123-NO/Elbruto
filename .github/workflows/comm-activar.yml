@@ -27,6 +27,12 @@ jobs:
       max-parallel: 8
       matrix:
         include:
+          - bruto: git_c1h5lm8
+            repo: VittorioPesenti/Elbruto
+            maestro: PHI_iymvimo
+          - bruto: ldu_zhv6n6j
+            repo: VittorioPesenti/Elbruto-PHI_ldufqsx
+            maestro: PHI_ldufqsx
           - bruto: ldu_xh623pp
             repo: VittorioPesenti/Elbruto-PHI_ldufqsx
             maestro: PHI_ldufqsx
