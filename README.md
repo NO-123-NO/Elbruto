@@ -122,10 +122,10 @@ Ve a **Actions → ElBruto PHI_iymvimo → Run workflow**. Opciones:
 |---|---|
 | `accion` | `subir` (crear + entrenar; con `nivel=999999` no para por nivel), `entrenar`, `crear`, `estado` |
 | `nivel` | nivel objetivo del maestro; `999999` = sin límite |
-| `maximo` | alumnos nuevos **por worker** (con 25 workers, hasta 25 × este número) |
-| `hilos` | peticiones simultáneas dentro de cada worker (2–3 está bien) |
+| `maximo` | alumnos nuevos **por worker** (con 25 workers, 400 = 10.000 total) |
+| `hilos` | peticiones simultáneas dentro de cada worker (máx. 10; 10 = 250 hilos) |
 
-Para crear y entrenar sin tope: `accion=subir`, `nivel=999999`, `maximo=100`, `hilos=2`.
+Para crear y entrenar sin tope: `accion=subir`, `nivel=999999`, `maximo=400`, `hilos=10`.
 El cron lo repite cada hora; si quieres entrenar a los alumnos existentes, lanza `entrenar`.
 
 El workflow corre **cada hora** y crea + entrena un lote nuevo (`accion=subir`,
