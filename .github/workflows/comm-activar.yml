@@ -1,0 +1,70 @@
+name: Activar comunidad
+
+on:
+  workflow_dispatch:
+    inputs:
+      c:
+        description: "Token de comunidad (c=...)"
+        required: true
+      entrenar:
+        description: "También llamar a Entrenar (1 XP por alumno, 1 vez/día)"
+        type: choice
+        options:
+          - no
+          - si
+        default: no
+
+permissions:
+  contents: read
+
+jobs:
+  activar:
+    name: "${{ matrix.bruto }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - bruto: iym_1mst0ze
+            repo: VittorioPesenti/Elbruto
+            maestro: PHI_iymvimo
+          - bruto: ldu_1zayve4
+            repo: VittorioPesenti/Elbruto-PHI_ldufqsx
+            maestro: PHI_ldufqsx
+          - bruto: ldu_biih92q
+            repo: VittorioPesenti/Elbruto-PHI_ldufqsx
+            maestro: PHI_ldufqsx
+          - bruto: FI_bu77hk7
+            repo: NO-123-NO/Elbruto-PHI
+            maestro: PHI
+
+    steps:
+      - name: Descargar repo principal
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Clonar repo del bruto y descifrar estado
+        env:
+          ESTADO_PASS: ${{ secrets.ESTADO_PASS }}
+          TARGET: ${{ matrix.repo }}
+          MAESTRO: ${{ matrix.maestro }}
+        run: |
+          git clone --depth 1 "https://github.com/$TARGET.git" target
+          cd target
+          bash scripts/fusionar.sh || true
+
+      - name: Activar en comunidad
+        env:
+          COMM_C: ${{ github.event.inputs.c }}
+          BRUTO: ${{ matrix.bruto }}
+          ENTRENAR: ${{ github.event.inputs.entrenar }}
+        run: |
+          EXTRA=""
+          if [ "$ENTRENAR" = "si" ]; then EXTRA="--train"; fi
+          python scripts/comm_activar.py --union target/.trabajo/union.json --bruto "$BRUTO" $EXTRA
