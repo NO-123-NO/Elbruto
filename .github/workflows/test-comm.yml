@@ -1,0 +1,43 @@
+name: Test comunidad 3 workers
+
+on:
+  workflow_dispatch:
+    inputs:
+      c:
+        description: "Token de comunidad (c=...)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: "comm worker ${{ matrix.worker }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        worker: [1, 2, 3]
+    steps:
+      - name: Descargar repo
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preparar estado
+        env:
+          MAESTRO: PHI_iymvimo
+          ESTADO_PASS: ${{ secrets.ESTADO_PASS }}
+        run: bash scripts/fusionar.sh || true
+
+      - name: Probar comunidad
+        env:
+          COMM_C: ${{ github.event.inputs.c }}
+          BRUTO: iym_qixywmb
+          WORKER: ${{ matrix.worker }}
+        run: python scripts/test_comm.py
