@@ -120,18 +120,18 @@ Ve a **Actions → ElBruto PHI_iymvimo → Run workflow**. Opciones:
 
 | Campo | Qué hacer |
 |---|---|
-| `accion` | `entrenar` (gastar combates), `subir` (crear + entrenar hasta un nivel), `crear`, `estado` |
-| `nivel` | nivel objetivo del maestro, solo en `subir` |
-| `maximo` | alumnos nuevos **por worker** (con 10 workers, hasta 10 × este número) |
+| `accion` | `subir` (crear + entrenar; con `nivel=999999` no para por nivel), `entrenar`, `crear`, `estado` |
+| `nivel` | nivel objetivo del maestro; `999999` = sin límite |
+| `maximo` | alumnos nuevos **por worker** (con 25 workers, hasta 25 × este número) |
 | `hilos` | peticiones simultáneas dentro de cada worker (2–3 está bien) |
 
-Para subir de nivel: `accion=subir`, `nivel=50`, `maximo=100`, `hilos=2`.
-Cuando llegue al nivel (o se acabe el cupo), cambia a `accion=entrenar` para el día a día.
+Para crear y entrenar sin tope: `accion=subir`, `nivel=999999`, `maximo=100`, `hilos=2`.
+El cron lo repite cada hora; si quieres entrenar a los alumnos existentes, lanza `entrenar`.
 
-El workflow corre **cada hora**: 50 minutos de trabajo y 5–10 de descanso. El script
-para solo con `--max-minutos` y el job tiene un tope de 55 minutos; si algo se cuelga,
-GitHub lo corta y la siguiente hora retoma. El estado se guarda cada 2 minutos y el
-candado de concurrencia evita que dos runs se pisen.
+El workflow corre **cada hora** y crea + entrena un lote nuevo (`accion=subir`,
+`nivel=999999` = sin tope). 50 minutos de trabajo y 5–10 de descanso; el script para
+solo con `--max-minutos` y el job tiene un tope de 55 minutos. El estado se guarda cada
+2 minutos. Si quieres entrenar a los alumnos que ya tienes, lanza `entrenar` manual.
 
 ---
 
