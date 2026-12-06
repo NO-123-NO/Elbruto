@@ -10,9 +10,9 @@ on:
         description: "También llamar a Entrenar (1 XP por alumno, 1 vez/día)"
         type: choice
         options:
-          - no
-          - si
-        default: no
+          - "no"
+          - "si"
+        default: "no"
 
 permissions:
   contents: read
