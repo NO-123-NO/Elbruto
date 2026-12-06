@@ -67,12 +67,18 @@ def main():
     print(f"BRUTO {args.bruto} v={v} rate={args.rate}")
 
     st0, j0 = api(qs)
-    print(f"  GET inicial: {st0} rows={len(j0.get('rows', []))} max={j0.get('max')} full={j0.get('full')}")
-
-    st1, j1 = api("/add", "POST", {"c": c, "v": v, "name": args.bruto}, token)
-    print(f"  ADD: {st1} {j1}")
-    if st1 != 200:
-        return 1
+    rows0 = j0.get("rows", [])
+    print(f"  GET inicial: {st0} rows={len(rows0)} max={j0.get('max')} full={j0.get('full')}")
+    ya = any(str(r.get("name", "")).lower() == args.bruto.lower() for r in rows0)
+    add_status = "skip"
+    if ya:
+        print("  ya estaba en la lista; salto ADD")
+    else:
+        st1, j1 = api("/add", "POST", {"c": c, "v": v, "name": args.bruto}, token)
+        print(f"  ADD: {st1} {j1}")
+        add_status = st1
+        if st1 != 200:
+            return 1
 
     st2, j2 = api("/speed", "POST", {"c": c, "v": v, "name": args.bruto, "rate": args.rate}, token)
     print(f"  SPEED {args.rate}/s: {st2} {j2}")
@@ -91,7 +97,7 @@ def main():
         st4, j4 = api("/train", "POST", {"c": c, "v": v, "name": args.bruto}, token)
         print(f"  TRAIN: {st4} {j4}")
 
-    print(f"RESULT bruto={args.bruto} add={st1} speed={st2} rows={len(rows)} v={v}")
+    print(f"RESULT bruto={args.bruto} add={add_status} speed={st2} rows={len(rows)} v={v}")
     return 0
 
 
