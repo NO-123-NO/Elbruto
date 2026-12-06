@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix:
         include:
           - bruto: iym_1mst0ze
@@ -39,6 +39,18 @@ jobs:
           - bruto: FI_bu77hk7
             repo: NO-123-NO/Elbruto-PHI
             maestro: PHI
+          - bruto: iym_y7ubuas
+            repo: VittorioPesenti/Elbruto
+            maestro: PHI_iymvimo
+          - bruto: iym_uqq606y
+            repo: VittorioPesenti/Elbruto
+            maestro: PHI_iymvimo
+          - bruto: iym_9f38u51
+            repo: VittorioPesenti/Elbruto
+            maestro: PHI_iymvimo
+          - bruto: iym_d7ftdzs
+            repo: VittorioPesenti/Elbruto
+            maestro: PHI_iymvimo
 
     steps:
       - name: Descargar repo principal
